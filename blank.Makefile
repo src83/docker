@@ -31,6 +31,8 @@ volume_db = $(project_name)_db-data
 volume_redis = $(project_name)_redis-data
 volume_ch = $(project_name)_ch-data
 
+DOCKER := sudo docker
+COMPOSE := $(DOCKER) compose
 
 #####################################
 ###                               ###
@@ -40,11 +42,11 @@ volume_ch = $(project_name)_ch-data
 
 .PHONY: ps
 ps: ## Show all started containers
-	@docker ps
+	@$(DOCKER) ps
 
 .PHONY: psa
 psa: ## Show all enabled containers
-	@docker ps -a
+	@$(DOCKER) ps -a
 
 .PHONY: listen
 listen: ## Show all listen ports
@@ -59,11 +61,11 @@ listen: ## Show all listen ports
 
 .PHONY: build_nocache
 build_nocache: ## Build containers NOT from cache
-	@docker-compose build --no-cache
+	@$(COMPOSE) build --no-cache
 
 .PHONY: build
 build: # Build containers
-	@docker-compose build
+	@$(COMPOSE) build
 
 .PHONY: rebuild
 rebuild: down build up_d ## ReBuild && UP containers
@@ -73,15 +75,15 @@ up: up_d ## Load docker images and create containers and UP containers
 
 .PHONY: down
 down: ## Контейнеры стопаются и удаляются. Если БД не в волуме, то ВМЕСТЕ С БД!
-	@docker-compose down
+	@$(COMPOSE) down
 
 .PHONY: start
 start: ## Starting of built containers
-	@docker-compose start
+	@$(COMPOSE) start
 
 .PHONY: stop
 stop: ## Stopping of running containers without delete it
-	@docker-compose stop
+	@$(COMPOSE) stop
 
 .PHONY: restart
 restart: stop start ## ReStarting of built containers
@@ -95,23 +97,23 @@ restart: stop start ## ReStarting of built containers
 
 .PHONY: connect_nginx
 connect_nginx: ## Connecting to nginx container
-	@docker exec -it $(container_nginx) sh
+	@$(DOCKER) exec -it $(container_nginx) sh
 
 .PHONY: connect_redis
 connect_redis: ## Connecting to redis container
-	@docker exec -it $(container_redis) sh
+	@$(DOCKER) exec -it $(container_redis) sh
 
 .PHONY: connect_db
 connect_db: ## Connecting to DB container
-	@docker exec -it $(container_db) bash
+	@$(DOCKER) exec -it $(container_db) bash
 
 .PHONY: connect_ch
 connect_ch: ## Connecting to Clickhouse container
-	@docker exec -it $(container_ch) bash
+	@$(DOCKER) exec -it $(container_ch) bash
 
 .PHONY: connect_php
 connect_php: ## Connecting to PHP container (APP)
-	@docker exec -it $(container_php) bash
+	@$(DOCKER) exec -it $(container_php) bash
 
 
 #####################################
@@ -130,27 +132,27 @@ ownership: ## Set ownership on folders and files
 
 .PHONY: up_d
 up_d: ## Up containers with shell detach
-	@docker-compose up -d
+	@$(COMPOSE) up -d
 
 .PHONY: get_dump
 get_dump: ## Create and save an archive with SQL Dump file of current state of DB
-	@docker-compose exec $(db_service) get-dump.sh
+	@$(COMPOSE) exec $(db_service) get-dump.sh
 
 .PHONY: drop_images
 drop_images: ## Drop all images of current project
-	@docker rmi $(container_redis) $(container_db) $(container_ch) $(container_nginx) $(container_php)
+	@$(DOCKER) rmi $(container_redis) $(container_db) $(container_nginx) $(container_php)
 
 .PHONY: drop_volume_db
 drop_volume_db: ## Drop DB volume
-	@docker volume rm $(volume_db)
+	@$(DOCKER) volume rm $(volume_db)
 
 .PHONY: drop_volume_ch
 drop_volume_ch: ## Drop ClickHouse volume
-	@docker volume rm $(volume_ch)
+	@$(DOCKER) volume rm $(volume_ch)
 
 .PHONY: drop_volume_redis
 drop_volume_redis: ## Drop Redis volume
-	@docker volume rm $(volume_redis)
+	@$(DOCKER) volume rm $(volume_redis)
 
 .PHONY: drop_volumes
 drop_volumes: drop_volume_db drop_volume_ch drop_volume_redis ## Drop all volumes
@@ -174,23 +176,23 @@ drop_vendor: ## Delete vendor folder
 
 .PHONY: composer_install
 composer_install: ## Install composer dependency >> ./vendors
-	@docker-compose exec $(php_service) composer install
+	@$(COMPOSE) exec $(php_service) composer install
 
 .PHONY: composer_update
 composer_update: ## Update composer dependency >> ./vendors
-	@docker-compose exec $(php_service) composer update
+	@$(COMPOSE) exec $(php_service) composer update
 
 .PHONY: artisan
 artisan: ## Show artisan list
-	@docker-compose exec $(php_service) php artisan
+	@$(COMPOSE) exec $(php_service) php artisan
 
 .PHONY: key_gen
 key_gen: ## Generate APP key
-	@docker-compose exec $(php_service) php artisan key:generate
+	@$(COMPOSE) exec $(php_service) php artisan key:generate
 
 .PHONY: run_migrations
 run_migrations: ## Run migrations
-	@docker-compose exec $(php_service) php artisan migrate
+	@$(COMPOSE) exec $(php_service) php artisan migrate
 
 # Helpers
 .PHONY: help
