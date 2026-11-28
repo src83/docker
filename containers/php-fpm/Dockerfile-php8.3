@@ -103,7 +103,7 @@ RUN if [ ${INSTALL_XDEBUG} = true ]; \
     then \
       pecl install xdebug-3.3.1 && docker-php-ext-enable xdebug; \
       mkdir -p /var/log/xdebug; \
-      chmod -R 775 /var/log/xdebug && chown -R 1000.1000 /var/log/xdebug; \
+      chmod -R 775 /var/log/xdebug && chown -R 1000:1000 /var/log/xdebug; \
       mv /var/tmp/docker-php-ext-xdebug.ini /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini; \
     fi;
 

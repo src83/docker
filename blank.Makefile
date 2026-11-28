@@ -22,14 +22,14 @@ project_name =
 container_nginx = $(project_name)_nginx
 container_redis = $(project_name)_redis
 container_db = $(project_name)_db
-container_ch = $(project_name)_ch
+#container_ch = $(project_name)_ch
 container_php = $(project_name)_php
 php_service = php
 db_service = db
 # Got it from docker-compose.yml ('Docker Volumes' section)
 volume_db = $(project_name)_db-data
 volume_redis = $(project_name)_redis-data
-volume_ch = $(project_name)_ch-data
+#volume_ch = $(project_name)_ch-data
 
 DOCKER := sudo docker
 COMPOSE := $(DOCKER) compose
@@ -107,9 +107,9 @@ connect_redis: ## Connecting to redis container
 connect_db: ## Connecting to DB container
 	@$(DOCKER) exec -it $(container_db) bash
 
-.PHONY: connect_ch
-connect_ch: ## Connecting to Clickhouse container
-	@$(DOCKER) exec -it $(container_ch) bash
+#.PHONY: connect_ch
+#connect_ch: ## Connecting to Clickhouse container
+#	@$(DOCKER) exec -it $(container_ch) bash
 
 .PHONY: connect_php
 connect_php: ## Connecting to PHP container (APP)
@@ -146,16 +146,17 @@ drop_images: ## Drop all images of current project
 drop_volume_db: ## Drop DB volume
 	@$(DOCKER) volume rm $(volume_db)
 
-.PHONY: drop_volume_ch
-drop_volume_ch: ## Drop ClickHouse volume
-	@$(DOCKER) volume rm $(volume_ch)
+#.PHONY: drop_volume_ch
+#drop_volume_ch: ## Drop ClickHouse volume
+#	@$(DOCKER) volume rm $(volume_ch)
 
 .PHONY: drop_volume_redis
 drop_volume_redis: ## Drop Redis volume
 	@$(DOCKER) volume rm $(volume_redis)
 
 .PHONY: drop_volumes
-drop_volumes: drop_volume_db drop_volume_ch drop_volume_redis ## Drop all volumes
+#drop_volumes: drop_volume_db drop_volume_ch drop_volume_redis ## Drop all volumes
+drop_volumes: drop_volume_db drop_volume_redis ## Drop all volumes
 
 .PHONY: drop
 drop: down drop_images ## Down all containers, Drop all images

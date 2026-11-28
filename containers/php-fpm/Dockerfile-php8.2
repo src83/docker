@@ -13,7 +13,6 @@ RUN apt update && apt -y upgrade
 RUN apt -y install --no-install-recommends apt-utils
 RUN apt -y install \
     cron \
-    clickhouse-client \
     supervisor \
     dnsutils \
     git \
@@ -54,7 +53,9 @@ RUN docker-php-ext-configure zip \
 
 # Install NodeJS
 RUN curl -sL https://deb.nodesource.com/setup_${NODE_VERSION} | bash -
-RUN apt -y install nodejs yarn
+RUN apt -y install nodejs
+RUN corepack enable \
+ && corepack prepare yarn@1.22.22 --activate
 RUN npm install -g npm@${NPM_VERSION}
 
 # Install redis (extension)
@@ -103,7 +104,7 @@ RUN if [ ${INSTALL_XDEBUG} = true ]; \
     then \
       pecl install xdebug-3.2.0 && docker-php-ext-enable xdebug; \
       mkdir -p /var/log/xdebug; \
-      chmod -R 775 /var/log/xdebug && chown -R 1000.1000 /var/log/xdebug; \
+      chmod -R 775 /var/log/xdebug && chown -R 1000:1000 /var/log/xdebug; \
       mv /var/tmp/docker-php-ext-xdebug.ini /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini; \
     fi;
 

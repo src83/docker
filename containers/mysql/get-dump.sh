@@ -6,7 +6,7 @@ mysqldump --single-transaction -u "$MYSQL_USER" -h "$HOSTNAME" -p"$MYSQL_PASSWOR
 cd /var/backups || exit
 
 # Permissions and Ownership correction
-chmod 666 dump/* && chown 1000.1000 dump/*
+chmod 666 dump/* && chown 1000:1000 dump/*
 
 # Create an Archive from SQL Dump file
 tar cvf dump.tar dump > /dev/null
@@ -18,4 +18,4 @@ rm dump.tar
 rm dump/*
 
 # Permissions and Ownership correction
-chmod 666 archives/* && chown 1000.1000 archives/*
+chmod 666 archives/* && chown 1000:1000 archives/*
